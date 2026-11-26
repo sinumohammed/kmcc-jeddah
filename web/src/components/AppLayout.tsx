@@ -9,6 +9,7 @@ import {
   SettingOutlined,
 } from '@ant-design/icons';
 import { useState } from 'react';
+import { AccountBanner } from './AccountBanner';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/auth';
 import AssistantIcon from './assistant/AssistantIcon';
@@ -119,6 +120,7 @@ export function AppLayout() {
           </Button>
         </Header>
         <Content style={{ margin: 16 }}>
+          <AccountBanner isAdmin={isAdmin} />
           <Outlet />
         </Content>
         <Footer style={{ textAlign: 'center', color: token.colorTextSecondary }}>

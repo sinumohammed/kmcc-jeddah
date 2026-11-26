@@ -1,3 +1,5 @@
+import { account, viewOnlyGuard } from './lib/account';
+import { requireAuth } from './middleware/auth';
 import express from 'express';
 import cors from 'cors';
 import authRoutes from './routes/auth';
@@ -20,6 +22,9 @@ app.set('trust proxy', true);
 
 app.use(cors());
 app.use(express.json());
+// View only when KMCC's subscription is not paid (lib/account.ts - the date set in the AI service's Command Center).
+app.use(viewOnlyGuard);
+app.get('/api/account', requireAuth, async (_req, res) => res.json(await account()));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/members', memberRoutes);
