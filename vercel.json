@@ -1,9 +1,15 @@
 {
   "buildCommand": "cd web && npm install && npm run build",
   "outputDirectory": "web/dist",
-  "installCommand": "cd server && npm install && npx prisma generate --schema ../prisma/schema.prisma",
+  "installCommand": "cd server && npm install && npx prisma generate --schema ../prisma/schema.prisma && node ../scripts/migrate-on-deploy.cjs",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index" },
-    { "source": "/((?!api).*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/((?!api).*)",
+      "destination": "/index.html"
+    }
   ]
 }
