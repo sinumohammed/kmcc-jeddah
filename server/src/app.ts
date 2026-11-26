@@ -10,6 +10,7 @@ import aiRoutes from './ai/routes';
 import assistantRoutes from './ai/assistant';
 import telegramRoutes from './ai/telegram';
 import handoverRoutes from './ai/handoverRoutes';
+import { usageOpen } from './ai/usage';
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use('/api/loans', loanRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 // The AI assistant (server/src/ai/): the read-only API the AI service reads,
 // the app's chat, and the Telegram bot.
+app.use('/api/usage', usageOpen); // "opened" - for the owner's usage screen (AI service Command Center)
 app.use('/api/ai', aiRoutes);
 // "Ask a person" (ai/handover.ts) - before the assistant's router: its reply route takes the AI service's token, not a login.
 app.use('/api/assistant', handoverRoutes);

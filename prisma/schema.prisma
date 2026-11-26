@@ -205,3 +205,15 @@ model TelegramUpdate {
   updateId   BigInt   @id
   receivedAt DateTime @default(now())
 }
+
+// Usage (26 Nov): how often each person opens the app - per member and KMCC day. The app says "opened" at most once
+// every 30 minutes per device (web/src/utils/usage.ts). Read by the AI service's Command Center (GET /api/ai/usage).
+model UsageDay {
+  memberId String
+  day      String // yyyy-mm-dd, KMCC's day (KMCC_TIMEZONE)
+  opens    Int      @default(0)
+  lastAt   DateTime @default(now())
+
+  @@id([memberId, day])
+  @@index([day])
+}

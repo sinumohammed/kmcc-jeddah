@@ -24,6 +24,7 @@ import { findMembers } from './nameMatch';
 import { aiUserFrom, AiUser } from './aiUser';
 import { AI_OPENAPI } from './openapi';
 import { aiMcpHandler } from './mcp';
+import { usageReport } from './usage';
 import { KMCC_TIMEZONE, today, dayOf, startOfDay, nextDay, yearMonthOf } from './time';
 
 const KMCC_AI_TOKEN = process.env.KMCC_AI_TOKEN;
@@ -346,7 +347,8 @@ function requireAiToken(req: Request, res: Response, next: NextFunction) {
     return res.status(401).json({ error: 'AI access token required' });
   }
   // The MCP server checks the user per tool call: listing its tools needs none.
-  if (req.path === '/openapi.json' || req.path === '/mcp') return next();
+  // The usage report is the owner's, across members: the AI service's token only, no member.
+  if (req.path === '/openapi.json' || req.path === '/mcp' || req.path === '/usage') return next();
   try {
     req.aiUser = aiUserFrom(req.get('x-user-token'));
   } catch (error) {
@@ -374,6 +376,8 @@ function aiGet(path: string, fn: Handler) {
 }
 
 router.get('/openapi.json', (_req, res) => res.json(AI_OPENAPI));
+// The owner's usage screen (AI service Command Center): opens per member and per day, and the work done.
+router.get('/usage', async (req, res) => { res.json(await usageReport(Number(req.query.days) || 30)); });
 
 aiGet('/me', async (req) => {
   const all = await activeMembers();

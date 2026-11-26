@@ -14,6 +14,7 @@ import { Assistant } from './pages/Assistant';
 import NewVersionBar from './components/NewVersionBar';
 import { useAuthStore } from './store/auth';
 import { useThemeStore } from './store/theme';
+import { noteOpen } from './utils/usage';
 
 function Home() {
   const member = useAuthStore((s) => s.member);
@@ -24,6 +25,15 @@ const BRAND = { colorPrimary: '#0f3460' };
 
 export default function App() {
   const mode = useThemeStore((s) => s.mode);
+  // Opened / back after 30 minutes: counted for the owner's usage screen (utils/usage.ts).
+  const memberId = useAuthStore((s) => s.member?.id);
+  const token = useAuthStore((s) => s.token);
+  useEffect(() => {
+    noteOpen(memberId, token);
+    const back = () => { if (document.visibilityState === 'visible') noteOpen(memberId, token); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [memberId, token]);
   // The phone's top bar and the page behind the app follow the app's light / dark choice: the
   // header's colour as theme-color, the layout's as the page background (found in use: the top bar
   // stayed white on phones - newer iPhones colour it from the page, which was always white).
