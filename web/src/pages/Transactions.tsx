@@ -25,6 +25,7 @@ import { downloadCsv, parseCsv, toCsv } from '../utils/csv';
 import { TransactionFormFields } from '../components/TransactionFormFields';
 import { CATEGORY_LABELS } from '../utils/transactionOptions';
 import type { Bank, Loan, Member, Transaction } from '../types';
+import { useViewOnly } from '../store/account';
 
 function RupeeIcon() {
   return <span style={{ fontWeight: 700 }}>₹</span>;
@@ -64,6 +65,7 @@ type PreviewRow = {
 };
 
 export function Transactions() {
+  const viewOnly = useViewOnly(); // KMCC's subscription unpaid: add / edit / delete greyed out (store/account.ts)
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.sm;
 
@@ -311,16 +313,16 @@ export function Transactions() {
   return (
     <>
       <Space style={{ marginBottom: 16 }} wrap>
-        <Button type="primary" icon={<PlusOutlined />} title="Add Transaction" onClick={openAdd}>
+        <Button disabled={viewOnly} type="primary" icon={<PlusOutlined />} title="Add Transaction" onClick={openAdd}>
           {!isMobile && 'Add Transaction'}
         </Button>
-        <Button icon={<RupeeIcon />} title="Distribute Profit" onClick={() => setProfitOpen(true)}>
+        <Button disabled={viewOnly} icon={<RupeeIcon />} title="Distribute Profit" onClick={() => setProfitOpen(true)}>
           {!isMobile && 'Distribute Profit'}
         </Button>
         <Button icon={<DownloadOutlined />} title="Export CSV" onClick={onExport}>
           {!isMobile && 'Export CSV'}
         </Button>
-        <Button
+        <Button disabled={viewOnly}
           icon={<UploadOutlined />}
           title="Import CSV"
           onClick={() => {
@@ -331,11 +333,11 @@ export function Transactions() {
           {!isMobile && 'Import CSV'}
         </Button>
         {selectedRowKeys.length > 0 && (
-          <Popconfirm
+          <Popconfirm disabled={viewOnly}
             title={`Delete ${selectedRowKeys.length} selected transaction(s)?`}
             onConfirm={onBulkDelete}
           >
-            <Button danger icon={<DeleteOutlined />} loading={bulkDeleting}>
+            <Button disabled={viewOnly} danger icon={<DeleteOutlined />} loading={bulkDeleting}>
               {isMobile ? selectedRowKeys.length : `Delete Selected (${selectedRowKeys.length})`}
             </Button>
           </Popconfirm>
@@ -427,9 +429,9 @@ export function Transactions() {
             fixed: 'right',
             render: (_, record) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(record)} />
-                <Popconfirm title="Delete this transaction?" onConfirm={() => onDelete(record.id)}>
-                  <Button danger size="small" icon={<DeleteOutlined />} />
+                <Button disabled={viewOnly} size="small" icon={<EditOutlined />} onClick={() => openEdit(record)} />
+                <Popconfirm disabled={viewOnly} title="Delete this transaction?" onConfirm={() => onDelete(record.id)}>
+                  <Button disabled={viewOnly} danger size="small" icon={<DeleteOutlined />} />
                 </Popconfirm>
               </Space>
             ),

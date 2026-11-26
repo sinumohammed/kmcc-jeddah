@@ -26,6 +26,7 @@ import { api } from '../api/client';
 import { parseCsv } from '../utils/csv';
 import { TransactionFormFields } from '../components/TransactionFormFields';
 import type { Bank, Transaction } from '../types';
+import { useViewOnly } from '../store/account';
 
 function flowLabel(flow: string) {
   return flow === 'INCOME' ? 'Deposit' : 'Withdrawal';
@@ -56,6 +57,7 @@ type PreviewRow = {
 };
 
 export function Banks() {
+  const viewOnly = useViewOnly(); // KMCC's subscription unpaid: add / edit / delete greyed out (store/account.ts)
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.sm;
 
@@ -272,13 +274,13 @@ export function Banks() {
   return (
     <>
       <Space style={{ marginBottom: 16 }} wrap>
-        <Button type="primary" onClick={openAdd}>
+        <Button disabled={viewOnly} type="primary" onClick={openAdd}>
           Add Bank
         </Button>
-        <Button icon={<PlusOutlined />} onClick={openAddEntry}>
+        <Button disabled={viewOnly} icon={<PlusOutlined />} onClick={openAddEntry}>
           Add Entry
         </Button>
-        <Button
+        <Button disabled={viewOnly}
           icon={<UploadOutlined />}
           onClick={() => {
             resetImportState();
@@ -329,9 +331,9 @@ export function Banks() {
             fixed: 'right',
             render: (_, record) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(record)} />
-                <Popconfirm title="Remove this bank?" onConfirm={() => onDelete(record.id)}>
-                  <Button danger size="small" icon={<DeleteOutlined />} />
+                <Button disabled={viewOnly} size="small" icon={<EditOutlined />} onClick={() => openEdit(record)} />
+                <Popconfirm disabled={viewOnly} title="Remove this bank?" onConfirm={() => onDelete(record.id)}>
+                  <Button disabled={viewOnly} danger size="small" icon={<DeleteOutlined />} />
                 </Popconfirm>
               </Space>
             ),
@@ -359,11 +361,11 @@ export function Banks() {
           </Tag>
         )}
         {selectedTxnKeys.length > 0 && (
-          <Popconfirm
+          <Popconfirm disabled={viewOnly}
             title={`Delete ${selectedTxnKeys.length} selected transaction(s)?`}
             onConfirm={onBulkDeleteTxn}
           >
-            <Button danger icon={<DeleteOutlined />} loading={bulkTxnDeleting}>
+            <Button disabled={viewOnly} danger icon={<DeleteOutlined />} loading={bulkTxnDeleting}>
               {isMobile ? selectedTxnKeys.length : `Delete Selected (${selectedTxnKeys.length})`}
             </Button>
           </Popconfirm>
@@ -412,9 +414,9 @@ export function Banks() {
             fixed: 'right',
             render: (_, record) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEditTxn(record)} />
-                <Popconfirm title="Delete this transaction?" onConfirm={() => onDeleteTxn(record.id)}>
-                  <Button danger size="small" icon={<DeleteOutlined />} />
+                <Button disabled={viewOnly} size="small" icon={<EditOutlined />} onClick={() => openEditTxn(record)} />
+                <Popconfirm disabled={viewOnly} title="Delete this transaction?" onConfirm={() => onDeleteTxn(record.id)}>
+                  <Button disabled={viewOnly} danger size="small" icon={<DeleteOutlined />} />
                 </Popconfirm>
               </Space>
             ),

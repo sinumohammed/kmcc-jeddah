@@ -7,8 +7,10 @@ import { useThemeStore } from '../store/theme';
 import { AssistantSettingsCard } from '../components/assistant/AssistantSettingsCard';
 import { TelegramCard } from '../components/assistant/TelegramCard';
 import { useAssistantAvailable } from '../components/assistant/useAssistantAvailable';
+import { useViewOnly } from '../store/account';
 
 export function Settings() {
+  const viewOnly = useViewOnly(); // KMCC's subscription unpaid: add / edit / delete greyed out (store/account.ts)
   const authMember = useAuthStore((s) => s.member)!;
   const { mode, toggle } = useThemeStore();
   const isAdmin = authMember.role === 'ADMIN';
@@ -72,7 +74,7 @@ export function Settings() {
             <Input.TextArea rows={3} />
           </Form.Item>
           <Form.Item>
-            <Button type="primary" htmlType="submit" loading={contactSaving}>
+            <Button disabled={viewOnly} type="primary" htmlType="submit" loading={contactSaving}>
               Save Contact Details
             </Button>
           </Form.Item>

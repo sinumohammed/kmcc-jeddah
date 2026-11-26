@@ -18,10 +18,12 @@ import { useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { api } from '../api/client';
 import type { Member } from '../types';
+import { useViewOnly } from '../store/account';
 
 const TYPE_LABELS: Record<string, string> = { saving: 'Saving Members', loan: 'Loan Members' };
 
 export function Members() {
+  const viewOnly = useViewOnly(); // KMCC's subscription unpaid: add / edit / delete greyed out (store/account.ts)
   const [searchParams, setSearchParams] = useSearchParams();
   const typeFilter = searchParams.get('type') ?? undefined;
 
@@ -112,7 +114,7 @@ export function Members() {
   return (
     <>
       <Space style={{ marginBottom: 16 }} wrap>
-        <Button type="primary" onClick={openAdd}>
+        <Button disabled={viewOnly} type="primary" onClick={openAdd}>
           Add Member
         </Button>
         {typeFilter && (
@@ -154,9 +156,9 @@ export function Members() {
             fixed: 'right',
             render: (_, record) => (
               <Space>
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(record)} />
-                <Popconfirm title="Remove this member?" onConfirm={() => onDelete(record.id)}>
-                  <Button danger size="small" icon={<DeleteOutlined />} />
+                <Button disabled={viewOnly} size="small" icon={<EditOutlined />} onClick={() => openEdit(record)} />
+                <Popconfirm disabled={viewOnly} title="Remove this member?" onConfirm={() => onDelete(record.id)}>
+                  <Button disabled={viewOnly} danger size="small" icon={<DeleteOutlined />} />
                 </Popconfirm>
               </Space>
             ),
